@@ -1,0 +1,56 @@
+{% extends "base_admin.html" %}
+{% block title %}🏠 Дашборд | Админ{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">🏠 Обзор магазина</h1>
+</div>
+
+<div class="dashboard-grid">
+    <a href="/admin/products" class="dash-card">
+        <span class="dash-icon">📦</span>
+        <span class="dash-value">{{ product_stats.total or 0 }}</span>
+        <span class="dash-label">Товаров ({{ product_stats.total_stock or 0 }} шт на складе)</span>
+    </a>
+    <a href="/admin/orders" class="dash-card">
+        <span class="dash-icon">📋</span>
+        <span class="dash-value">{{ order_stats.total or 0 }}</span>
+        <span class="dash-label">Заказов · {{ order_stats.done or 0 }} выполнено</span>
+    </a>
+    <a href="/admin/orders" class="dash-card">
+        <span class="dash-icon">💰</span>
+        <span class="dash-value">{{ "{:,.0f}".format(order_stats.revenue or 0) }} ₽</span>
+        <span class="dash-label">Общая выручка</span>
+    </a>
+    <a href="/admin/reviews" class="dash-card">
+        <span class="dash-icon">⭐</span>
+        <span class="dash-value">{{ review_stats.total or 0 }}</span>
+        <span class="dash-label">Отзывов · средняя {{ review_stats.avg_rating or "—" }}</span>
+    </a>
+</div>
+
+<div class="card">
+    <h2 class="card-title">📋 Последние заказы</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr><th>№ Заказа</th><th>Клиент</th><th>Сумма</th><th>Дата</th><th>Статус</th></tr>
+            </thead>
+            <tbody>
+                {% for o in recent_orders %}
+                <tr>
+                    <td class="id-cell">#{{ o.order_group }}</td>
+                    <td>{{ o.customer_name }}</td>
+                    <td class="price-cell">{{ "{:,.0f}".format(o.total) }} ₽</td>
+                    <td class="date-cell">{{ o.order_date }}</td>
+                    <td><span class="status status-{{ o.status }}">{{ o.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty-row">😔 Заказов пока нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

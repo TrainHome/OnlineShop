@@ -1,0 +1,64 @@
+{% extends "base_admin.html" %}
+{% block title %}📋 Заказы | Админ{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">📋 Управление заказами</h1>
+    <div class="stats-row">
+        <div class="stat-chip">🧾 Всего: <strong>{{ stats.total or 0 }}</strong></div>
+        <div class="stat-chip">✅ Выполнено: <strong>{{ stats.done or 0 }}</strong></div>
+        <div class="stat-chip">💰 Выручка: <strong>{{ "{:,.0f}".format(stats.revenue or 0) }} ₽</strong></div>
+    </div>
+</div>
+
+{% for o in orders %}
+<div class="card order-group-card">
+    <div class="order-group-header">
+        <div>
+            <strong>Заказ #{{ o.order_group }}</strong>
+            <span class="date-cell">{{ o.order_date }}</span>
+        </div>
+        <span class="status status-{{ o.status }}">{{ o.status }}</span>
+    </div>
+    <div class="order-group-customer">
+        👤 {{ o.customer_name }} &nbsp;·&nbsp; 📞 {{ o.phone or "—" }}
+    </div>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr><th>Товар</th><th>Кол-во</th><th>Сумма</th></tr>
+            </thead>
+            <tbody>
+                {% for it in o.lines %}
+                <tr>
+                    <td>{{ it.name }}</td>
+                    <td>{{ it.quantity }}</td>
+                    <td class="price-cell">{{ "{:,.0f}".format(it.total_price) }} ₽</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="order-group-footer">
+        <span class="product-price-lg">Итого: {{ "{:,.0f}".format(o.total) }} ₽</span>
+        <div class="actions">
+            <a href="/admin/orders/update/{{ o.order_group }}/В обработке" class="btn btn-info btn-sm" title="В обработке">📦</a>
+            <a href="/admin/orders/update/{{ o.order_group }}/Выполнен" class="btn btn-success btn-sm" title="Выполнен">✅</a>
+            <a href="/admin/orders/update/{{ o.order_group }}/Отменён" class="btn btn-warning btn-sm" title="Отменён">🚫</a>
+            <a href="/admin/orders/delete/{{ o.order_group }}" class="btn btn-danger btn-sm"
+               onclick="return confirm('Удалить заказ №{{ o.order_group }}?')" title="Удалить">🗑️</a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card"><div class="empty-row">😔 Заказов пока нет.</div></div>
+{% endfor %}
+
+<div class="legend">
+    <span class="status status-Новый">Новый</span>
+    <span class="status status-В обработке">В обработке</span>
+    <span class="status status-Выполнен">Выполнен</span>
+    <span class="status status-Отменён">Отменён</span>
+</div>
+
+{% endblock %}

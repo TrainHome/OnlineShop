@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}⚙️ Админ-панель | TechStore{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="admin-body">
+    <nav class="navbar admin-navbar">
+        <a href="/admin" class="nav-brand" style="text-decoration:none;">
+            <span class="brand-icon">⚙️</span>
+            <span class="brand-name">TechStore — Админ</span>
+        </a>
+        <div class="nav-links">
+            <a href="/admin" class="nav-link {% if request.path == '/admin' %}active{% endif %}">
+                <span>🏠</span> Дашборд
+            </a>
+            <a href="/admin/products" class="nav-link {% if request.path.startswith('/admin/products') %}active{% endif %}">
+                <span>📦</span> Товары
+            </a>
+            <a href="/admin/orders" class="nav-link {% if request.path == '/admin/orders' %}active{% endif %}">
+                <span>📋</span> Заказы
+            </a>
+            <a href="/admin/reviews" class="nav-link {% if request.path == '/admin/reviews' %}active{% endif %}">
+                <span>⭐</span> Отзывы
+            </a>
+            <a href="/" class="nav-link store-link">
+                <span>🛒</span> В магазин
+            </a>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>⚙️ Админ-панель TechStore — служебный раздел, видимый только персоналу</p>
+    </footer>
+
+    <script>
+        setTimeout(() => {
+            document.querySelectorAll('.flash-message').forEach(el => {
+                el.style.transition = 'opacity 0.6s ease';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 600);
+            });
+        }, 4000);
+    </script>
+</body>
+</html>

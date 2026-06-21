@@ -1,0 +1,35 @@
+{% extends "base_store.html" %}
+{% block title %}✅ Заказ принят | TechStore{% endblock %}
+{% block content %}
+
+<div class="card success-card">
+    <div class="success-icon">🎉</div>
+    <h1 class="page-title">Заказ принят!</h1>
+    <p class="rating-num">Номер заказа: <strong>#{{ order.order_group }}</strong></p>
+    <p>Мы свяжемся с вами по телефону <strong>{{ order.phone }}</strong> для подтверждения.</p>
+
+    <div class="table-wrapper" style="margin-top:20px;">
+        <table>
+            <thead>
+                <tr><th>Товар</th><th>Кол-во</th><th>Сумма</th></tr>
+            </thead>
+            <tbody>
+                {% for it in order.lines %}
+                <tr>
+                    <td>{{ it.name }}</td>
+                    <td>{{ it.quantity }}</td>
+                    <td class="price-cell">{{ "{:,.0f}".format(it.total_price) }} ₽</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="cart-total-row">
+        <span>Итого:</span>
+        <span class="product-price-lg">{{ "{:,.0f}".format(order.total) }} ₽</span>
+    </div>
+
+    <a href="/" class="btn btn-primary">← Вернуться в каталог</a>
+</div>
+
+{% endblock %}

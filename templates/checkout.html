@@ -1,0 +1,40 @@
+{% extends "base_store.html" %}
+{% block title %}✅ Оформление заказа | TechStore{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">✅ Оформление заказа</h1>
+</div>
+
+<div class="checkout-layout">
+    <div class="card">
+        <h2 class="card-title">Контактные данные</h2>
+        <form method="POST" class="form-grid">
+            <div class="form-group">
+                <label>Ваше имя <span class="req">*</span></label>
+                <input type="text" name="customer_name" placeholder="Иван Иванов" required>
+            </div>
+            <div class="form-group">
+                <label>Телефон <span class="req">*</span></label>
+                <input type="tel" name="phone" placeholder="+7 900 000-00-00" required>
+            </div>
+            <button type="submit" class="btn btn-success full-width">✅ Подтвердить заказ</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Ваш заказ</h2>
+        {% for it in items %}
+        <div class="checkout-line">
+            <span>{{ it.product.emoji }} {{ it.product.name }} × {{ it.quantity }}</span>
+            <span class="price-cell">{{ "{:,.0f}".format(it.line_total) }} ₽</span>
+        </div>
+        {% endfor %}
+        <div class="cart-total-row">
+            <span>Итого:</span>
+            <span class="product-price-lg">{{ "{:,.0f}".format(total) }} ₽</span>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base_store.html" %}
+{% block title %}🛒 TechStore — Каталог{% endblock %}
+{% block content %}
+
+<div class="hero">
+    <h1 class="hero-title">Технологии, которые вам нужны 🚀</h1>
+    <p class="hero-subtitle">Смартфоны, ноутбуки, наушники и гаджеты — с доставкой и гарантией</p>
+</div>
+
+<!-- ПОИСК + ФИЛЬТР -->
+<div class="card">
+    <form method="GET" action="/" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="🔍 Поиск по названию или категории...">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <button type="submit" class="btn btn-primary">Найти</button>
+        {% if query or active_category %}
+        <a href="/" class="btn btn-secondary">✕ Сбросить</a>
+        {% endif %}
+    </form>
+    {% if categories %}
+    <div class="category-chips">
+        <a href="/{% if query %}?q={{ query }}{% endif %}" class="chip {% if not active_category %}chip-active{% endif %}">Все</a>
+        {% for c in categories %}
+        <a href="/?category={{ c }}{% if query %}&q={{ query }}{% endif %}" class="chip {% if active_category == c %}chip-active{% endif %}">{{ c }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- СЕТКА ТОВАРОВ -->
+{% if products %}
+<div class="product-grid">
+    {% for p in products %}
+    <a href="/product/{{ p.id }}" class="product-card">
+        <div class="product-emoji">{{ p.emoji or '📦' }}</div>
+        <div class="product-card-body">
+            <span class="badge">{{ p.category }}</span>
+            <h3 class="product-name">{{ p.name }}</h3>
+            <p class="product-desc">{{ p.description[:70] }}{% if p.description|length > 70 %}…{% endif %}</p>
+            <div class="product-card-footer">
+                <span class="product-price">{{ "{:,.0f}".format(p.price) }} ₽</span>
+                <span class="stock-chip {% if p.stock == 0 %}out{% elif p.stock < 5 %}low{% endif %}">
+                    {% if p.stock == 0 %}Нет в наличии{% else %}{{ p.stock }} шт{% endif %}
+                </span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-row">
+        {% if query or active_category %}🔍 Ничего не найдено{% else %}😔 Товаров пока нет{% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base_store.html" %}
+{% block title %}{{ product.name }} | TechStore{% endblock %}
+{% block content %}
+
+<a href="/" class="back-link">← Назад в каталог</a>
+
+<div class="product-detail card">
+    <div class="product-detail-emoji">{{ product.emoji or '📦' }}</div>
+    <div class="product-detail-info">
+        <span class="badge">{{ product.category }}</span>
+        <h1 class="product-detail-title">{{ product.name }}</h1>
+        {% if review_stats.total %}
+        <div class="stars" title="{{ review_stats.avg_rating }}/5">
+            {% for i in range(review_stats.avg_rating|round|int) %}⭐{% endfor %}
+            <span class="rating-num">{{ review_stats.avg_rating }} · {{ review_stats.total }} отзыв(ов)</span>
+        </div>
+        {% else %}
+        <p class="rating-num">Пока нет отзывов</p>
+        {% endif %}
+        <p class="product-detail-desc">{{ product.description or "Описание отсутствует." }}</p>
+        <div class="product-detail-footer">
+            <span class="product-price-lg">{{ "{:,.0f}".format(product.price) }} ₽</span>
+            <span class="stock-chip {% if product.stock == 0 %}out{% elif product.stock < 5 %}low{% endif %}">
+                {% if product.stock == 0 %}Нет в наличии{% else %}В наличии: {{ product.stock }} шт{% endif %}
+            </span>
+        </div>
+
+        {% if product.stock > 0 %}
+        <form method="POST" action="/cart/add/{{ product.id }}" class="add-to-cart-form">
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+            <button type="submit" class="btn btn-success">🛒 В корзину</button>
+        </form>
+        {% else %}
+        <button class="btn btn-secondary" disabled>Нет в наличии</button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ОТЗЫВЫ -->
+<div class="card">
+    <h2 class="card-title">💬 Отзывы покупателей</h2>
+
+    {% for r in reviews %}
+    <div class="review-item">
+        <div class="review-header">
+            <strong>{{ r.author }}</strong>
+            <span class="stars">{% for i in range(r.rating) %}⭐{% endfor %}</span>
+            <span class="date-cell">{{ r.created_at }}</span>
+        </div>
+        {% if r.comment %}<p class="review-comment">{{ r.comment }}</p>{% endif %}
+    </div>
+    {% else %}
+    <p class="empty-row">😔 Отзывов пока нет. Будьте первым!</p>
+    {% endfor %}
+</div>
+
+<!-- ФОРМА ОТЗЫВА -->
+<div class="card">
+    <h2 class="card-title">✍️ Оставить отзыв</h2>
+    <form method="POST" action="/product/{{ product.id }}/review" class="form-grid">
+        <div class="form-group">
+            <label>Ваше имя <span class="req">*</span></label>
+            <input type="text" name="author" placeholder="Анна" required>
+        </div>
+        <div class="form-group">
+            <label>Оценка <span class="req">*</span></label>
+            <select name="rating" required>
+                <option value="5">⭐⭐⭐⭐⭐ — Отлично (5)</option>
+                <option value="4">⭐⭐⭐⭐ — Хорошо (4)</option>
+                <option value="3">⭐⭐⭐ — Нормально (3)</option>
+                <option value="2">⭐⭐ — Плохо (2)</option>
+                <option value="1">⭐ — Ужасно (1)</option>
+            </select>
+        </div>
+        <div class="form-group full-width">
+            <label>Комментарий</label>
+            <textarea name="comment" rows="2" placeholder="Расскажите о вашем опыте с товаром..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-success">⭐ Опубликовать отзыв</button>
+    </form>
+</div>
+
+{% endblock %}

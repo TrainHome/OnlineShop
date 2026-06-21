@@ -1,0 +1,58 @@
+{% extends "base_store.html" %}
+{% block title %}🛍️ Корзина | TechStore{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">🛍️ Ваша корзина</h1>
+</div>
+
+{% if items %}
+<div class="card">
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Цена</th>
+                    <th>Кол-во</th>
+                    <th>Сумма</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for it in items %}
+                <tr>
+                    <td>
+                        <a href="/product/{{ it.product.id }}" style="color:inherit; text-decoration:none;">
+                            <strong>{{ it.product.emoji }} {{ it.product.name }}</strong>
+                        </a>
+                    </td>
+                    <td class="price-cell">{{ "{:,.0f}".format(it.product.price) }} ₽</td>
+                    <td>
+                        <form method="POST" action="/cart/update/{{ it.product.id }}" class="qty-form">
+                            <input type="number" name="quantity" value="{{ it.quantity }}" min="1" max="{{ it.product.stock }}">
+                            <button type="submit" class="btn btn-secondary btn-sm">↻</button>
+                        </form>
+                    </td>
+                    <td class="price-cell">{{ "{:,.0f}".format(it.line_total) }} ₽</td>
+                    <td>
+                        <a href="/cart/remove/{{ it.product.id }}" class="btn btn-danger btn-sm">🗑️</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="cart-total-row">
+        <span>Итого:</span>
+        <span class="product-price-lg">{{ "{:,.0f}".format(total) }} ₽</span>
+    </div>
+    <a href="/checkout" class="btn btn-success btn-lg">✅ Оформить заказ</a>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-row">🛒 Ваша корзина пуста. <a href="/">Перейти в каталог</a></div>
+</div>
+{% endif %}
+
+{% endblock %}
